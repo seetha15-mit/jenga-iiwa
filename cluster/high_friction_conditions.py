@@ -10,9 +10,9 @@ TRIALS = range(500, 600)  # the final run's trials: same towers, paired with the
 COMMON = {"DIAG_LOG_LEVEL": 1}
 HIGH = {"FRICTION_MODE": "random", "FRICTION_RANGE": (0.3, 1.0)}  # [user] the range under test
 # Thresholds by the final run's rule (D-28): the 90th percentile of measure-only readings at this range, trials 0-99
-# (cluster/probe_sweep.sh hf_push_measure, hf_all_measure).  None until those runs are in.
-PUSH_N = None  # [derived] middle pushes
-EDGE_N = None  # [derived] edge push-probe
+# (cluster/probe_sweep.sh hf_push_measure, hf_all_measure; runs_scratch/hf_thresholds_aa6b5dc).
+PUSH_N = 7.6  # [derived] middle pushes: 90th percentile of 102 hf_push_measure readings, 7.60 N
+EDGE_N = 6.3  # [derived] edge push-probe: 90th percentile of 454 hf_all_measure edge readings, 6.26 N
 PROBE = {"PROBE_ENABLED": True, "PROBE_MAX_PUSH_N": PUSH_N}  # middle pushes only
 ALL = dict(PROBE, PROBE_END_PULLS=True, PROBE_EDGE_PUSH=True, PROBE_MAX_PULL_N=EDGE_N)
 
