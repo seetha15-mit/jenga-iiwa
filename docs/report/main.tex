@@ -11,8 +11,18 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\owner}[2]{\textcolor{blue}{[OWNER #1: #2]}}
+% Markers (delete each once handled; all must be gone before submission):
+%   \todo{..}     red     : something to write or check
+%   \owner{..}{..} blue   : a teammate writes this
+%   \prelim{..}   orange  : a development result the FINAL RUN (trials 500-599, cluster/final_conditions.py) replaces
+%   \guide{..}    purple  : the rubric points this section must meet (Canvas rubric, Final Report)
+\definecolor{prelimorange}{RGB}{220,110,0}
+\newcommand{\prelim}[1]{\textcolor{prelimorange}{[PRELIMINARY: #1]}}
+\newcommand{\guide}[1]{\textcolor{violet}{\footnotesize[GUIDELINE: #1]}}
 
 \begin{document}
 
@@ -30,21 +40,55 @@
 
 \maketitle
 
+% ===== DELETE THIS BOX BEFORE SUBMITTING =====
+\noindent\fcolorbox{violet}{violet!5}{\parbox{0.96\linewidth}{\footnotesize
+\textbf{\textcolor{violet}{BEFORE SUBMITTING (delete this box)}}\\
+Course: $\sim$4500 words (team of 3), not counting figures, references, AI statement; IEEE template. Rubric
+(Canvas, Final Report), and where each is met:
+\begin{itemize}\setlength\itemsep{0pt}
+\item[$\square$] \textbf{Title/design}: descriptive title naming function and approach; IEEE style.
+\item[$\square$] \textbf{Abstract}: 1--2 sentences each of background, purpose, approach, results, conclusion;
+significance. Update the numbers from the final run.
+\item[$\square$] \textbf{Introduction}: topic and motivating problem; significance; design goals (G1--G4); forecast of
+approach and baseline comparison; key contributions/findings.
+\item[$\square$] \textbf{Related work}: situates the project; benefits/limits of existing approaches; justifies ours.
+\item[$\square$] \textbf{Approach}: architecture (Fig.~\ref{fig:arch}); reproducible procedures; assumptions and
+trade-offs justified --- including the probe (Mitch/Seetha) and push tuning (Seetha).
+\item[$\square$] \textbf{Evaluation/results/discussion}: protocol justified against the goals; what was tested and why;
+results visually and verbally; baseline comparison; anomalies and limits; refer back to G1--G4.
+\item[$\square$] \textbf{Conclusion}: findings, significance, limitations, way forward.
+\item[$\square$] \textbf{Figures/tables}: numbered, titled, captioned with the take-away; cited in text before they
+appear; legible and consistent; together they tell the story.
+\item[$\square$] \textbf{References}: sufficient in related work, approach and results; verify every entry; consistent
+IEEE format.
+\item[$\square$] \textbf{Acknowledgment}: AI use statement (each member checks their own use).
+\item[$\square$] \textbf{Style}: clear, edited, coherent across sections written by different people; remove all
+\textcolor{red}{red}, \textcolor{blue}{blue}, \textcolor{prelimorange}{orange} and \textcolor{violet}{purple} marks.
+\item[$\square$] Course extras: contributions of each member; overlap statement; how AI was used.
+\end{itemize}}}
+
 % ======================================================================================================
 \begin{abstract}
-We built a simulated robot that plays Jenga: a KUKA iiwa with a WSG-50 gripper on a turntable base, in Drake, pulls a
+\guide{background, purpose, approach, results, conclusion in $\sim$1--2 sentences each; state significance; final-run
+numbers.}
+Jenga is a compact test of contact-rich manipulation: every turn removes support from a structure held together only by
+friction, and small errors compound until it falls. We built a simulated robot that plays Jenga: a KUKA iiwa with a WSG-50 gripper on a turntable base, in Drake, pulls a
 block from a six-layer tower and places it on top, one turn after another until the tower collapses. Blocks are taken
 by an end-pinch (jaw on the two end faces, for edge blocks) or by a push--pull--regrab sequence (for middle blocks).
 We compare a random baseline with a rule-based strategy, and add two layers that work under either: camera perception,
 which replaces every block pose the robot uses with an estimate from two simulated RGB-D cameras (hue segmentation and
 ICP), and a force probe that nudges a block before taking it. On 100 paired games per condition, the rule-based
 strategy places significantly more blocks than random (3.94 vs.\ 3.28 with edges only, $p=0.0013$), a column filter
-raises it to 6.27, and perception plays as well as the simulator's ground truth (5.96 vs.\ 5.98, 95\% CI
-$-0.21$ to $+0.17$). \todo{one sentence on the probe and the final run once its results are in.}
+raises it to 6.27, and perception plays as well as the simulator's ground truth (5.95 vs.\ 5.98, 95\% CI
+$-0.22$ to $+0.16$). \prelim{replace these numbers with the final run's M1 (A vs B) and M2 (B vs C).} Block choice matters mainly by avoiding a few fatal situations, and a geometric perception
+pipeline can replace privileged state without cost; the remaining limits are manipulation ones (fast pulls high in the
+tower and placing on a leaning tower). \todo{one sentence on the probe and the final run once its results are in.}
 \end{abstract}
 
 % ======================================================================================================
 \section{Introduction}
+\guide{topic and motivating problem; significance in the field and the real world; concrete design goals; forecast of
+approach and how the baseline comparison evaluates it; key contributions/findings.}
 % Outline: what the task is; why it is interesting for manipulation; what we did; contributions list.
 Jenga combines most of what makes contact-rich manipulation hard: the robot has to reach into a structure without
 disturbing it, extract a part held in place only by friction, carry it, and set it down precisely enough that the
@@ -53,10 +97,26 @@ and usually weaker state. The game also has a clear, countable outcome---blocks 
 a good testbed for comparing approaches.
 
 We study the full loop in simulation: a 7-DoF iiwa arm with a parallel-jaw gripper, mounted on a turntable that rotates
-the robot around a tower on a raised platform (Fig.~\ref{fig:cameras}). Each turn the robot (i) chooses a block, (ii)
+the robot around a tower on a raised platform (Fig.~\ref{fig:overview}). Each turn the robot (i) chooses a block, (ii)
 removes it by one of two manipulation methods, and (iii) places it on top. We then ask which choices matter: how the
 block is chosen, whether the robot can replace the simulator's privileged state with its own perception, and whether
 touching a block first helps decide whether to take it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/overview.png}
+\caption{The simulated setup: a KUKA iiwa with a WSG-50 gripper on a turntable plate (left), the six-layer tower on a
+raised platform with one hue per block (right), and four pedestals used to regrab pushed blocks. The turntable rotates
+the robot about the tower's vertical axis to reach it from any side.}
+\label{fig:overview}
+\end{figure}
+
+\textbf{Design goals.} We set four measurable goals: (G1) place at least four blocks per game on average, the course's
+minimum; (G2) a selection strategy that places significantly more blocks than random play on the same games; (G3)
+perception that replaces every privileged block pose with no loss larger than 0.5 blocks per game; and (G4) a force
+probe that helps when block friction varies. Every approach is evaluated against a baseline on the same paired trials:
+random play for the strategy, ground-truth poses for perception, and probing off for the probe; each setting is chosen
+on one set of trials and confirmed on fresh ones (Sec.~\ref{sec:setup}).
 
 Our contributions are:
 \begin{itemize}
@@ -72,24 +132,36 @@ the block in its own hand---and matches ground-truth play;
 
 % ======================================================================================================
 \section{Related Work}
+\guide{situate the project; for each line of work, its benefits and limitations; end by justifying why our approaches
+suit our purpose. Each new citation: verify it and add it to the references.}
 % Outline: robot Jenga; pose estimation (ICP); contact simulation; the course text.  Keep to the closest papers.
-\textbf{Robot Jenga.} Fazeli et al.~\cite{fazeli2019} played Jenga with a real robot, learning a hierarchical model
-that fuses vision and force to decide how to push blocks. Our force probe asks a related question with a simpler,
-threshold-based rule, and our perception uses geometry rather than learning. \todo{add 1--2 more robot-Jenga or
-block-extraction papers if we cite them; verify each reference.}
+\textbf{Robot Jenga and learned manipulation.} Fazeli et al.~\cite{fazeli2019} played Jenga with a real robot,
+learning a hierarchical model that fuses vision and force to decide how and whether to keep pushing a block. Learned
+policies like this can capture contact behaviour that is hard to model, but they need many physical trials and are hard
+to inspect~\cite{kroemer2021}. With a simulator that is deterministic per game, we instead use hand-written, inspectable
+rules whose every term we can justify and test in paired experiments, and a simple threshold on the wrist force rather
+than a learned model; the cost is that our rules only capture failure modes we have identified.
 
-\textbf{Pose estimation.} We estimate each block's pose with the Iterative Closest Point algorithm~\cite{besl1992},
-solving each step's rigid alignment in closed form with the SVD~\cite{arun1987}, as in the course's geometric pose
-estimation chapter and its reference code~\cite{tedrake_manip}. We add standard outlier rejection, an initial guess from
-the robot's own bookkeeping, and a crop around each expected block.
+\textbf{Segmentation and pose estimation.} Learned instance segmentation such as Mask R-CNN~\cite{he2017} separates
+objects of arbitrary appearance, but needs training data and a network; Jenga blocks are identical boxes, so we give each
+a unique colour and segment by hue, which needs no training and fails in ways we can measure (blended edge pixels).
+We then estimate each block's pose with the Iterative Closest Point algorithm~\cite{besl1992}, solving each step's rigid
+alignment in closed form with the SVD~\cite{arun1987}, as in the course's geometric pose estimation
+chapter and its reference code~\cite{tedrake_manip}. ICP needs a good initial guess and is sensitive to outliers; we
+supply the guess from the robot's own bookkeeping and add distance-based outlier rejection, one of the standard ICP
+variants~\cite{rusinkiewicz2001}.
 
 \textbf{Simulation of contact.} The tower stands and slides through Drake's~\cite{drake} hydroelastic contact
-model~\cite{elandt2019}. Jenga is unusually sensitive to the contact model: whether a block slides out or drags its
+model~\cite{elandt2019}, with a discrete solver; Drake's default convex (SAP) formulation~\cite{castro2022} is robust
+in general, but in our setting it let a whole layer glide out with a pulled block, so we use its ``lagged''
+approximation. Jenga is unusually sensitive to the contact model: whether a block slides out or drags its
 neighbours depends on friction and sub-millimetre gaps, and in our setup the choice of discrete contact solver alone
 decided whether a pull dragged the whole layer above (Sec.~\ref{sec:setup}).
 
 % ======================================================================================================
 \section{Problem Setup}\label{sec:setup}
+\guide{part of the approach/evaluation protocol: state assumptions, the evaluation protocol and why it measures the
+design goals; enough detail to reproduce.}
 % Outline: the game rules we use; the simulation; the robot; how a game is scored; how approaches are compared.
 \subsection{The game}
 The tower starts with six layers of three blocks (R-04), on a raised platform (R-09). Blocks are real Jenga blocks
@@ -116,15 +188,54 @@ set of stations around it (D-02). The hand stays level throughout (R-10).
 \subsection{Evaluation}
 Each condition plays the same numbered trials; trial $i$ fixes the first block and the friction draw with seed $1000+i$
 (D-15), so two conditions on the same trial start identically and can be compared game by game. We compare blocks per
-game with the paired Wilcoxon signed-rank test (Holm-corrected when several comparisons are planned), early failures
-(games with $\le$1 block) with McNemar's exact test, and equivalence with two one-sided tests. Measures were fixed
+game with the paired Wilcoxon signed-rank test~\cite{wilcoxon1945} (Holm-corrected~\cite{holm1979} when several
+comparisons are planned), early failures (games with $\le$1 block) with McNemar's exact test, and equivalence with two
+one-sided tests~\cite{schuirmann1987}. Measures were fixed
 before each confirmation run, and every chosen setting was confirmed on fresh trials it was not tuned on. A collapse is
 any block other than the moved one moving more than 20\,mm (D-12). Hidden from every strategy: per-block friction and
 contact forces (R-05).
 
 % ======================================================================================================
 \section{Approach}\label{sec:approach}
-% Outline: A. extraction methods; B. placing; C. strategies; D. perception; E. force probe.
+% Outline: A. architecture; B. extraction methods; C. placing; D. strategies; E. perception; F. force probe.
+\subsection{System architecture}
+\guide{Approach: explain the architecture and procedures so they are reproducible; state assumptions; justify each
+design choice and its trade-off. Teammates' parts (push tuning, probe) need the same: what, why, what it costs.}
+Figure~\ref{fig:arch} shows one turn. The harness asks the strategy for a block among the legal, reachable ones; the
+mover runs the extraction method's plans (lists of hand waypoints and finger openings), which the executor turns into
+joint motions by differential inverse kinematics and PD-controlled joints in the simulator. Perception and the force
+probe are optional layers under either strategy: perception supplies every block pose the strategy and mover use, and
+the probe can veto a block. The harness alone reads the simulator's truth, to judge each turn (replaced, failed,
+dropped, collapse). All settings live in one configuration file, each tagged with its source (measured, derived,
+estimate), and every game is reproducible from its trial number.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm and 4mm,
+  box/.style={draw, rounded corners=1pt, align=center, minimum width=19mm, minimum height=6mm, fill=white},
+  layer/.style={box, fill=blue!8}, truth/.style={box, fill=gray!15}, ->, >=Stealth]
+\node[box] (strat) {Strategy\\random / rule-based};
+\node[box, below=of strat] (mover) {Mover\\end-pinch / push};
+\node[box, below=of mover] (exec) {Executor\\diff.\ IK, PD joints};
+\node[truth, below=of exec] (sim) {Drake simulator\\(truth)};
+\node[layer, right=of mover, xshift=6mm] (perc) {Perception\\cameras, hue, ICP};
+\node[layer, right=of strat, xshift=6mm] (probe) {Force probe\\wrist force};
+\node[truth, left=of mover, xshift=-6mm] (harness) {Harness\\turns, judging};
+\draw (harness.north) |- node[pos=0.75, above] {candidates} (strat.west);
+\draw (strat) -- node[right] {block} (mover);
+\draw (mover) -- node[right] {waypoints} (exec);
+\draw (exec) -- (sim);
+\draw (sim.east) -| node[pos=0.25, below] {images} (perc.south);
+\draw (perc) -- node[above] {poses} (mover);
+\draw (perc.north) -- node[right] {poses} (probe.south);
+\draw (probe) -- node[above] {veto} (strat);
+\draw (sim.west) -| node[pos=0.25, below] {truth} (harness.south);
+\end{tikzpicture}
+\caption{One turn. Blue: optional layers that work under either strategy. Grey: the only places the simulator's
+ground truth is read when perception is on---to simulate, and to judge each turn.}
+\label{fig:arch}
+\end{figure}
+
 \subsection{Extraction methods}
 \textbf{End-pinch (edge blocks).} The hand approaches level from the side, closes on the block's two end faces and
 slides it out sideways (R-06). The robot faces the block's long side, so each layer is reachable only from the two
@@ -208,6 +319,15 @@ turns (D-27).
 the robot's base beside the arm, so it turns with the robot and faces the side being worked on, and one 1\,m straight
 above the tower (Fig.~\ref{fig:cameras}). At about 0.8\,m a pixel spans 0.7\,mm, below the 0.875\,mm finger margin.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/camera_base.png}\hfill
+\includegraphics[width=0.48\linewidth]{figures/camera_top.png}
+\caption{The two cameras' views of a fresh tower with one hue per block. Left: base camera (turns with the robot; the
+gripper is at right, pedestals visible). Right: top camera, which sees only the top layer.}
+\label{fig:cameras}
+\end{figure}
+
 \textbf{Colours and segmentation.} Each of the 18 blocks has its own hue, evenly spaced, ordered so that blocks touching
 in the starting tower are at least 40$^\circ$ apart. Shading changes a face's brightness and saturation but barely its
 hue, so points are classified by hue: 99\% of block pixels take the right hue, while palettes that add two brightness or
@@ -238,13 +358,29 @@ only by default; why each choice.}
 
 % ======================================================================================================
 \section{Results}\label{sec:results}
+\guide{say what was tested and why and how; show results visually (figures) and verbally; compare with the baseline;
+discuss unusual results and limits; refer back to G1--G4. Development results below are evidence for the design
+choices; the headline comparisons come from the final run.}
 % Outline: A. strategy (selection + confirmation); B. column filter and mixed; C. placing; D. perception;
 % E. probe; F. the final run.  Every row: 100 paired games on the ORCD cluster unless noted.
 \subsection{Rule-based vs.\ random}\label{sec:res-strategy}
+\prelim{keep the tuning table as development evidence; replace the headline confirmation (trials 100--199,
+end-pinch only) with the final run's M1: random (A) vs rule-based (B), trials 500--599, mixed method.}
 We tuned the rule-based weights on trials 0--99 with end-pinch (Table~\ref{tab:strategy}); V2 was best of four, so we
 confirmed it on fresh trials 100--199 with the final code: 3.94 vs.\ 3.28 blocks per game (Wilcoxon $p=0.0013$), early
 failures 7 vs.\ 16 (McNemar $p=0.022$); both measures were fixed in advance and pass Holm (D-23). No game passed 6
-blocks: every game ended when a pull knocked over the six-plus-layer tower.
+blocks: every game ended when a pull knocked over the six-plus-layer tower. Figure~\ref{fig:results}a shows where
+the gain comes from: V2 has fewer games that end after one block and many more that reach six.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/results_blocks.png}
+\caption{\prelim{remake from the final run: conditions A vs B and B vs C, trials 500--599 (scratch/report\_plot.py reads
+pasted results)} Blocks placed per game, 100 paired games per bar group. (a) Rule-based V2 against random, edge blocks only,
+fresh trials 100--199: V2 shifts games from one or two blocks to six. (b) Perception against ground truth, rule-based
+with the column filter, both block kinds, fresh trials 400--499: the distributions match (77 games identical).}
+\label{fig:results}
+\end{figure}
 
 \begin{table}[t]
 \caption{Rule-based weights vs.\ random, end-pinch, blocks per game}\label{tab:strategy}
@@ -267,6 +403,8 @@ Random & 3.28 & 16 & 12 \\
 \end{table}
 
 \subsection{Column filter and mixed play}
+\prelim{development results (Seetha's, D-26 / O-8): keep as evidence for the filter and the middle rule;
+\owner{Seetha}{check numbers}.}
 The game-ending pull took a hollow-column block in 93 of V2's 100 games; such pulls ended the game every time, others
 2\% (O-8). Filtering them out raised V2 from 3.99 to 6.27 blocks per game on fresh trials 200--299 (better in 78 games,
 worse in none, $p=10^{-14}$), and games with $\le$2 blocks fell from 18 to 0. Taking middle blocks too (mixed) first
@@ -275,6 +413,7 @@ scored 4.77, because a push under an incomplete layer ended the game 69 of 136 t
 $-0.40$ to $+0.38$) (D-26).
 
 \subsection{Placing}\label{sec:res-place}
+\prelim{development result (D-25); keep, not part of the final run.}
 Building the tower without the layer gap removed a 2--3.6\,mm drop at each release but raised V2's early failures from 3
 to 7, six of them after one particular opening move (Table~\ref{tab:gap}). Keeping the gap and aiming at the measured
 top restored the original results: 96 of 100 games identical (D-25).
@@ -328,14 +467,26 @@ Palette (18 colours) & Base camera & Top camera \\
 \end{tabular}
 \end{table}
 
-\textbf{In games.} On fresh trials 400--499 (rule-based, mixed), perception on and off scored 5.96 and 5.98 blocks per
-game: a difference of $-0.02$ (95\% CI $-0.21$ to $+0.17$, Wilcoxon $p=0.80$), with 78 games identical and the rest split
-11--11. No block was ever unseen; in 37 of 696 turns some block's perceived height was more than 0.875\,mm off (worst
-10.6\,mm), not necessarily the block being pulled (D-27).
+\textbf{In games.} \prelim{replace with the final run's M2: rule-based (B) vs rule-based + perception (C), trials
+500--599, as an equivalence test (TOST, $\pm0.5$); keep the accuracy tables above as development evidence; rerun the
+perception-error summary (unseen blocks, turns over 0.875\,mm) on condition C.} On fresh trials 400--499 (rule-based, mixed), perception on and off scored 5.95 and 5.98 blocks per
+game: a difference of $-0.03$ (95\% CI $-0.22$ to $+0.16$, Wilcoxon $p=0.73$), with 77 games identical and the rest split
+11 better, 12 worse. No block was ever unseen; in 37 of 696 turns some block's perceived height was more than 0.875\,mm off (worst
+10.6\,mm), not necessarily the block being pulled (D-27). Figure~\ref{fig:results}b compares the two
+distributions.
 
 \subsection{Force probe}
+\prelim{the final run's M3 (D vs E), M4 (F vs G) and S1 (D vs H) go here.}
 \owner{Mitch, Seetha}{D-28 results: probing everything costs 0.38--0.71 blocks; middle pushes only $-0.02$ ($p=0.97$);
 friction does not predict failure.}
+
+\subsection{Design goals revisited}
+\prelim{update every number from the final run; G2 from M1, G3 from M2 (TOST), G4 from M3/M4.}
+\textbf{G1} (four blocks per game) is met by every rule-based variant with the column filter (5.95--6.27) but not by
+random play (3.28) or by V2 without the filter (3.94). \textbf{G2} is met: V2 beats random ($p=0.0013$) and the column
+filter adds two blocks per game ($p=10^{-14}$). \textbf{G3} is met: the 95\% interval for perception's effect,
+$-0.22$ to $+0.16$ blocks, lies inside $\pm0.5$. \owner{Mitch, Seetha}{\textbf{G4}: the probe on middle pushes changed
+nothing ($-0.02$, $p=0.97$); say what that means for the goal.}
 
 \subsection{Final run}
 \todo{The pre-registered final run (cluster/final\_conditions.py, trials 500--599, conditions A--H): fill in when it
@@ -343,8 +494,10 @@ is done.  M1 random vs rule-based; M2 rule-based vs + perception (equivalence $\
 
 % ======================================================================================================
 \section{Discussion and Next Steps}
+\guide{interpret the results; anomalies and limitations; next steps. Update once the final run and the probe results
+are in.}
 % Outline: what limits the score now; what the comparisons say; perception's limits; next steps.
-\textbf{Where games end.} With the column filter no game passes 8 blocks: games end on a layer-5 edge pull (every one of
+\textbf{Where games end.} \prelim{recount from the final run's step logs (DIAG\_LOG\_LEVEL 1).} With the column filter no game passes 8 blocks: games end on a layer-5 edge pull (every one of
 121 in three runs ended the game, with too little weight above to hold the top during the fast pull-out) or when the
 first block of layer 8 is set on a tower leaning after a late layer-0 pull (31\%; 51\% at $\ge$0.6$^\circ$ of lean)
 (docs/IMPROVEMENTS.md). Both are manipulation limits, not choices a selection rule can avoid.
@@ -362,7 +515,21 @@ come from edge pixels where two far-apart hues blend into a third block's hue.
 noise; and logging the error of the pulled block specifically. \todo{add the probe's next step.}
 
 % ======================================================================================================
+\section{Conclusion}
+\guide{summarize key findings; re-establish significance; acknowledge limitations; signal a way forward. Update the
+numbers from the final run.}
+\prelim{numbers here follow the results; update with the final run.} We built a simulated iiwa that plays Jenga from pull to place, and compared block-selection strategies, a perception
+layer and a force probe on paired, reproducible games. A rule-based strategy beats random play, and the largest gain
+comes from avoiding a few fatal situations---a block whose column below is already hollow, a push under an incomplete
+layer---rather than from fine scoring. A perception pipeline built from the course's tools (RGB-D cameras, pinhole
+back-projection, ICP), with each block's guess taken from the robot's own bookkeeping, replaces every privileged pose
+without measurable cost. The design is limited by its simulated, noise-free cameras and coloured blocks, by
+feedforward control that leaves millimetre errors at release, and by fast pulls high in the tower. The way forward is to
+make the manipulation more forgiving---slower pulls under a light top, starting new layers over the better-supported
+side---and to test perception with camera noise and uncoloured blocks. \todo{one sentence on the probe and final run.}
+
 \section{Team Contributions}
+\guide{course requirement: what each member did. Each member writes and checks their own.}
 \textbf{Katie Barkin:} \todo{Katie: confirm.} the end-pinch pull and place (\texttt{plan\_pull}, \texttt{plan\_place}),
 the first push method (push, pull, pedestal regrab; the pedestal idea), the regrab and no-tuck fixes, the placement
 order and grasp-correction study, the rule-based strategy and its tuning (V1--V4), the six-layer setup and layer-gap
@@ -378,8 +545,9 @@ pipeline, probe tuning, final-run analysis.}
 No part of this project overlaps with a team member's research or another class.
 
 % ======================================================================================================
-\section*{Use of AI}
-% Not counted toward the word limit.
+\section*{Acknowledgment}
+\guide{rubric: AI use acknowledgment. Each member adds how they used AI if it differs.}
+% The AI-use statement; not counted toward the word limit.
 We used Claude Code (Anthropic) as a coding assistant throughout. It wrote the shared
 infrastructure (simulator setup, harness, logging, cluster scripts), most unit tests, analysis and debugging scripts,
 and the perception plumbing (cameras, depth-to-point conversion, the in-game wiring); it computed the statistics from
@@ -390,17 +558,10 @@ our request after we chose the fix. Every commit message states what the tool di
 \texttt{CLAUDE.md}.
 
 % ======================================================================================================
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.48\linewidth]{figures/camera_base.png}\hfill
-\includegraphics[width=0.48\linewidth]{figures/camera_top.png}
-\caption{The two cameras' views of a fresh tower with one hue per block. Left: base camera (turns with the robot; the
-gripper is at right, pedestals visible). Right: top camera, which sees only the top layer.}
-\label{fig:cameras}
-\end{figure}
 
 % ======================================================================================================
 \begin{thebibliography}{00}
+% GUIDELINE: references sufficient for related work, approach and results; properly cited and formatted (IEEE).
 % [TODO: verify every entry against the source before submitting]
 \bibitem{fazeli2019} N.~Fazeli, M.~Oller, J.~Wu, Z.~Wu, J.~B.~Tenenbaum, and A.~Rodriguez, ``See, feel, act:
 Hierarchical learning for complex manipulation skills with multisensory fusion,'' \textit{Science Robotics}, vol.~4,
@@ -416,6 +577,21 @@ approximation of net contact force and moment between nominally rigid objects,''
 MIT 6.421/6.4210. [Online]. Available: \url{https://manipulation.csail.mit.edu}
 \bibitem{drake} R.~Tedrake and the Drake Development Team, ``Drake: Model-based design and verification for robotics,''
 2019. [Online]. Available: \url{https://drake.mit.edu}
+\bibitem{kroemer2021} O.~Kroemer, S.~Niekum, and G.~Konidaris, ``A review of robot learning for manipulation:
+Challenges, representations, and algorithms,'' \textit{J.\ Mach.\ Learn.\ Res.}, vol.~22, no.~30, pp.~1--82, 2021.
+\bibitem{he2017} K.~He, G.~Gkioxari, P.~Doll\'ar, and R.~Girshick, ``Mask R-CNN,'' in \textit{Proc.\ IEEE ICCV}, 2017,
+pp.~2961--2969.
+\bibitem{rusinkiewicz2001} S.~Rusinkiewicz and M.~Levoy, ``Efficient variants of the ICP algorithm,'' in \textit{Proc.\
+3DIM}, 2001, pp.~145--152.
+\bibitem{castro2022} A.~M.~Castro, F.~N.~Permenter, and X.~Han, ``An unconstrained convex formulation of compliant
+contact,'' \textit{IEEE Trans.\ Robot.}, vol.~39, no.~2, pp.~1301--1320, 2023.
+\bibitem{wilcoxon1945} F.~Wilcoxon, ``Individual comparisons by ranking methods,'' \textit{Biometrics Bulletin}, vol.~1,
+no.~6, pp.~80--83, 1945.
+\bibitem{holm1979} S.~Holm, ``A simple sequentially rejective multiple test procedure,'' \textit{Scand.\ J.\ Statist.},
+vol.~6, no.~2, pp.~65--70, 1979.
+\bibitem{schuirmann1987} D.~J.~Schuirmann, ``A comparison of the two one-sided tests procedure and the power approach
+for assessing the equivalence of average bioavailability,'' \textit{J.\ Pharmacokinet.\ Biopharm.}, vol.~15, no.~6,
+pp.~657--680, 1987.
 \end{thebibliography}
 
 % ======================================================================================================
