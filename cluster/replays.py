@@ -18,7 +18,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import final_conditions as fc  # noqa: E402
+import importlib  # noqa: E402
+fc = importlib.import_module(os.environ.get("CONDITIONS", "final_conditions"))  # CONDITIONS: another conditions file
 
 
 def read_blocks(cond_dir: Path) -> dict:

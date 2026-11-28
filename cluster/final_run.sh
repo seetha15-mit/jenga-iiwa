@@ -3,6 +3,7 @@
 # array per condition, replays off.  Run from the frozen worktree (it refuses uncommitted changes):
 #   bash cluster/final_run.sh <out_root> A B C D        then, when those are done,   ... E F G H
 # Rerun crashed games of one condition:  TRIALS=503,517 bash cluster/final_run.sh <out_root> C
+# Another set of conditions:  CONDITIONS=high_friction_conditions bash cluster/final_run.sh <out_root> D2 E2 ...
 set -e
 OUT=${1:?usage: bash cluster/final_run.sh <out_root> <condition letters ...>}
 shift
@@ -20,4 +21,4 @@ while read -r L STRAT SETS; do
          sbatch --parsable -J final_$L -t 03:00:00 -a ${TRIALS:-500-599}%25 cluster/jenga_array.sbatch)
     echo "$L $STRAT job $id  ($SETS)"
   done
-done < <(python3 cluster/final_conditions.py)
+done < <(python3 cluster/${CONDITIONS:-final_conditions}.py)

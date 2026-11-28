@@ -11,6 +11,7 @@ Reads simulator truth only through the logs: evaluation side (CLAUDE.md rule 5).
 import argparse
 import ast
 import csv
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +19,9 @@ import numpy as np
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the repo root: config and cluster.final_conditions
-from cluster import final_conditions as fc  # noqa: E402
+import importlib  # noqa: E402
+# CONDITIONS=<module in cluster/> picks another conditions file (e.g. high_friction_conditions); default the final run's
+fc = importlib.import_module("cluster." + os.environ.get("CONDITIONS", "final_conditions"))  # noqa: E402
 
 FINGER_MARGIN_MM = 0.875  # [derived] the finger height margin per side (D-27): perception error over it matters
 
