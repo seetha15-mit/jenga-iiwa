@@ -52,3 +52,45 @@ Blocks per game, paired by trial, second minus first, Wilcoxon signed-rank, Holm
 Described, not tested: D2 vs the final run's D and F2 vs F (what the wider range costs); friction against failure at
 the new range; probe rejections and readings.  Validity checks, crash reruns and replays as in `docs/FINAL_RUN.md`
 (`CONDITIONS=high_friction_conditions` for `cluster/final_run.sh`, `analyze_final.py`, `replays.py`).
+
+## Results
+
+Run on frozen commit `2762a39`, trials 500-599, 500 games.  All completed, none rerun, every game's settings and
+commit matched its condition (`cluster/analyze_final.py`).  G2 was refused once by the submit limit and resubmitted
+unchanged.  Every number here is [measured].  Data and full report on ORCD only (not committed):
+`runs_scratch/high_friction_2762a39/` (`analysis/report.md`, `comparisons.csv`, `per_condition.csv`).
+
+| | Condition | Blocks per game (mean, median) | Wall min per game |
+|---|---|---|---|
+| D2 | rule-based | 4.07, 4 | 7.9 |
+| E2 | + middle probe | 4.18, 4 | 8.1 |
+| H2 | + probe on all blocks | 4.14, 4 | 12.3 |
+| F2 | random | 2.27, 2 | 5.8 |
+| G2 | random + middle probe | 2.38, 2 | 6.0 |
+
+| | Question | Result | Better / worse / same |
+|---|---|---|---|
+| X1 | middle probe, rule-based (E2 vs D2) | +0.11 (95% CI -0.15 to +0.37), Holm p 0.93: **no difference found** | 14 / 13 / 73 |
+| X2 | all blocks, rule-based (H2 vs D2) | +0.07 (95% CI -0.37 to +0.51), Holm p 0.93: **no difference found** | 27 / 27 / 46 |
+| X3 | middle probe, random (G2 vs F2) | +0.11 (95% CI -0.02 to +0.24), Holm p 0.32: **no difference found** | 11 / 5 / 84 |
+
+Described, not tested:
+- **The wider range costs blocks.**  Same towers, same friction order: rule-based 5.88 -> 4.07 (D -> D2; 3 better, 50
+  worse, 47 same; Wilcoxon p < 0.001), random 2.61 -> 2.27 (F -> F2; p 0.003).
+- **Friction now predicts failure for rule-based**, not for random.  D2 (512 turns, 105 failed): 12% of turns fail
+  for blocks under 0.44, 33% over 0.86; median friction failed 0.75 vs good 0.64 (Mann-Whitney p < 0.001); 77 of 105
+  failures at the extraction itself.  F2: 24-37% with no trend (p 0.33).
+- **The probe finds the sticky blocks.**  Rejected blocks' true friction (median) 0.83-0.92 against 0.62-0.67
+  accepted, in every probe condition.
+- **But it seldom gets the chance, and a rejection does not buy a block.**  Rule-based takes edges on 85% of turns, so
+  the middle probe fired 0.8 times a game and rejected 8 blocks in 100 games (E2).  Probing edges too (H2) rejected 92
+  (83 edges) in 44 games and changed the result in half the games, but gains and losses cancel (27 / 27), at +4.4 min
+  a game.  Random takes more middles (24-27% of turns) and was rejected 19 times; G2 vs F2 is the closest to a gain
+  (11 better, 5 worse) but not significant.
+
+**Answer:** no.  At 0.3-1.0 the sticky blocks are dangerous and the probe can spot them, but the probe still does not
+add blocks: the middle probe sees too few turns, and the edge probe's rejections reshuffle the game without a net gain.
+
+Replays: 27 games chosen by the final run's rules (best, worst, typical per condition; most gained and lost per
+comparison); all 27 reran identically (`cluster/replays.py verify`).  Manifest
+`runs_scratch/high_friction_2762a39/replays/replays.csv`.
