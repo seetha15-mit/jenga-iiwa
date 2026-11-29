@@ -1,0 +1,2 @@
+trial,seed,strategy,extraction_method,mover,friction_mode,perception,probe,n_layers_start,block_scale,contact_model,turns_attempted,blocks_replaced,collapsed,end_reason,collapse_reason,first_block,arm_collisions_unchecked,sim_seconds,wall_seconds,replay_file
+587,1587,random,mixed,real,random,False,True,6,1.45,hydroelastic,3,1,True,collapse,block 17 moved 250.7 mm,10,True,105.4,322.4,

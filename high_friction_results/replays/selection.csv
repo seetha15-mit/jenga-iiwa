@@ -1,0 +1,28 @@
+condition,trial,reasons
+D2,503,D2 typical
+D2,513,D2 best
+D2,517,X1 (E2 vs D2) lost most (-3)
+D2,534,D2 worst
+D2,587,X1 (E2 vs D2) gained most (+6)
+D2,590,X2 (H2 vs D2) lost most (-5)
+D2,593,X2 (H2 vs D2) gained most (+7)
+E2,503,E2 typical
+E2,513,E2 best
+E2,517,X1 (E2 vs D2) lost most (-3)
+E2,534,E2 worst
+E2,587,X1 (E2 vs D2) gained most (+6)
+F2,508,X3 (G2 vs F2) lost most (-2)
+F2,509,F2 typical
+F2,534,F2 worst
+F2,539,F2 best
+F2,589,X3 (G2 vs F2) gained most (+3)
+G2,508,X3 (G2 vs F2) lost most (-2)
+G2,509,G2 typical
+G2,534,G2 worst
+G2,539,G2 best
+G2,589,X3 (G2 vs F2) gained most (+3)
+H2,502,H2 typical
+H2,503,H2 best
+H2,534,H2 worst
+H2,590,X2 (H2 vs D2) lost most (-5)
+H2,593,X2 (H2 vs D2) gained most (+7)

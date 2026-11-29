@@ -1,0 +1,10 @@
+trial,seed,strategy,extraction_method,mover,friction_mode,n_layers_start,block_scale,contact_model,turn,block_id,layer,slot,target_layer,target_slot,station_pull,station_place,outcome,collapse,collapse_reason,mover_error,arm_collisions_unchecked,sim_seconds,wall_seconds,place_across_mm,place_along_mm,place_height_mm,probes_rejected,perception_unseen,perception_max_height_mm,perception_max_pos_mm
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,0,9,3,0,6,0,1,0,replaced,False,,,True,38.58,134.8,1.29,-0.05,-0.02,0,,,
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,1,8,2,2,6,1,2,0,replaced,False,,,True,67.08,208.8,0.9,-0.01,0.0,2,,,
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,2,5,1,2,6,2,3,2,replaced,False,,,True,42.57,123.5,-1.39,0.07,-0.17,0,,,
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,3,12,4,0,7,0,0,1,replaced,False,,,True,44.38,113.8,-1.76,0.09,-0.19,0,,,
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,4,3,1,0,7,1,1,1,replaced,False,,,True,42.97,99.4,-1.19,0.15,-0.01,0,,,
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,5,6,2,0,7,2,0,3,replaced,False,,,True,42.52,100.7,2.45,0.01,0.04,0,,,
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,6,2,0,2,8,0,2,0,replaced,False,,,True,44.82,112.5,4.16,0.07,0.12,0,,,
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,7,0,0,0,8,1,0,0,replaced,False,,,True,43.1,101.0,1.54,-0.03,-0.02,0,,,
+529,1529,rule_based,mixed,real,random,6,1.45,hydroelastic,8,17,5,2,8,2,3,2,collapse,True,block 12 moved 418.9 mm,,True,42.75,88.2,-41.7,-11.57,-20.56,0,,,

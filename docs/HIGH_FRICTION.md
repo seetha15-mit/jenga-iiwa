@@ -57,8 +57,10 @@ the new range; probe rejections and readings.  Validity checks, crash reruns and
 
 Run on frozen commit `2762a39`, trials 500-599, 500 games.  All completed, none rerun, every game's settings and
 commit matched its condition (`cluster/analyze_final.py`).  G2 was refused once by the submit limit and resubmitted
-unchanged.  Every number here is [measured].  Data and full report on ORCD only (not committed):
-`runs_scratch/high_friction_2762a39/` (`analysis/report.md`, `comparisons.csv`, `per_condition.csv`).
+unchanged.  Every number here is [measured].  Data in `high_friction_results/`, laid out like `final_results/`
+(`docs/RESULTS.md`): per-game CSVs and `overrides.txt`, `code.txt`, `analysis/` (`report.md`, `comparisons.csv`,
+`per_condition.csv`).  Redo with `CONDITIONS=high_friction_conditions python cluster/analyze_final.py
+high_friction_results --commit 2762a39` (in the container).  Videos and block files are not committed (ORCD only).
 
 | | Condition | Blocks per game (mean, median) | Wall min per game |
 |---|---|---|---|
@@ -93,4 +95,4 @@ add blocks: the middle probe sees too few turns, and the edge probe's rejections
 
 Replays: 27 games chosen by the final run's rules (best, worst, typical per condition; most gained and lost per
 comparison); all 27 reran identically (`cluster/replays.py verify`).  Manifest
-`runs_scratch/high_friction_2762a39/replays/replays.csv`.
+`high_friction_results/replays/replays.csv`.

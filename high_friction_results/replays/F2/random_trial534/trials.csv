@@ -1,0 +1,2 @@
+trial,seed,strategy,extraction_method,mover,friction_mode,perception,probe,n_layers_start,block_scale,contact_model,turns_attempted,blocks_replaced,collapsed,end_reason,collapse_reason,first_block,arm_collisions_unchecked,sim_seconds,wall_seconds,replay_file
+534,1534,random,mixed,real,random,False,False,6,1.45,hydroelastic,1,0,True,collapse,block 17 moved 276.5 mm,12,True,18.0,64.4,/home/seetha15/classes/fall26/robotics/jenga-iiwa/runs_scratch/high_friction_2762a39/replays/F2/random_trial534/trial_534_replay.html

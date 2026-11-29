@@ -1,0 +1,5 @@
+trial,seed,strategy,extraction_method,mover,friction_mode,n_layers_start,block_scale,contact_model,turn,block_id,layer,slot,target_layer,target_slot,station_pull,station_place,outcome,collapse,collapse_reason,mover_error,arm_collisions_unchecked,sim_seconds,wall_seconds,place_across_mm,place_along_mm,place_height_mm,probes_rejected,perception_unseen,perception_max_height_mm,perception_max_pos_mm
+532,1532,rule_based,mixed,real,random,6,1.45,hydroelastic,0,0,0,0,6,0,0,0,replaced,False,,,True,40.01,149.8,1.38,0.0,-0.33,0,,,
+532,1532,rule_based,mixed,real,random,6,1.45,hydroelastic,1,4,1,1,6,1,2,0,replaced,False,,,True,77.63,284.5,-4.51,-0.11,0.02,0,,,
+532,1532,rule_based,mixed,real,random,6,1.45,hydroelastic,2,9,3,0,6,2,1,2,dropped,False,,,True,39.07,136.4,-98.44,-1.47,-230.21,0,,,
+532,1532,rule_based,mixed,real,random,6,1.45,hydroelastic,3,8,2,2,6,2,2,2,dropped,False,,,True,42.41,128.9,-74.55,1.97,-212.03,0,,,

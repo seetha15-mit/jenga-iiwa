@@ -15,3 +15,5 @@ logs/*
 final_results/**/assets/
 final_results/**/*.html
 final_results/*.zip
+high_friction_results/**/assets/
+high_friction_results/**/*.html

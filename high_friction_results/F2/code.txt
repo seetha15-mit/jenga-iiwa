@@ -1,0 +1,1 @@
+2762a399a1970a0c68549926f4cc6997b7a58e40 High-friction test plan and thresholds (7.6 N middles, 6.3 N edges, by the 10% rule)

@@ -1,0 +1,2 @@
+trial,seed,strategy,extraction_method,mover,friction_mode,n_layers_start,block_scale,contact_model,turn,block_id,layer,slot,target_layer,target_slot,station_pull,station_place,outcome,collapse,collapse_reason,mover_error,arm_collisions_unchecked,sim_seconds,wall_seconds,place_across_mm,place_along_mm,place_height_mm,probes_rejected,perception_unseen,perception_max_height_mm,perception_max_pos_mm
+556,1556,rule_based,mixed,real,random,6,1.45,hydroelastic,0,10,3,1,6,0,2,0,collapse,True,block 16 moved 261.1 mm,,True,72.16,217.6,33.08,-42.56,-22.02,0,,,

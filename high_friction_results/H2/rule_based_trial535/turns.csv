@@ -1,0 +1,6 @@
+trial,seed,strategy,extraction_method,mover,friction_mode,n_layers_start,block_scale,contact_model,turn,block_id,layer,slot,target_layer,target_slot,station_pull,station_place,outcome,collapse,collapse_reason,mover_error,arm_collisions_unchecked,sim_seconds,wall_seconds,place_across_mm,place_along_mm,place_height_mm,probes_rejected,perception_unseen,perception_max_height_mm,perception_max_pos_mm
+535,1535,rule_based,mixed,real,random,6,1.45,hydroelastic,0,10,3,1,6,0,,,dropped,False,,regrab: first waypoint: no IK solution for the hand pose (is it reachable from this station?),True,57.8,182.1,146.06,336.0,-230.4,0,,,
+535,1535,rule_based,mixed,real,random,6,1.45,hydroelastic,1,5,1,2,6,0,3,0,replaced,False,,,True,43.4,123.6,1.15,0.05,-0.02,0,,,
+535,1535,rule_based,mixed,real,random,6,1.45,hydroelastic,2,3,1,0,6,1,1,0,replaced,False,,,True,35.99,93.5,1.18,-0.0,-0.0,0,,,
+535,1535,rule_based,mixed,real,random,6,1.45,hydroelastic,3,8,2,2,6,2,2,2,replaced,False,,,True,42.35,108.9,-1.2,0.02,-0.16,0,,,
+535,1535,rule_based,mixed,real,random,6,1.45,hydroelastic,4,12,4,0,7,0,0,1,collapse,True,block 8 moved 311.8 mm,,True,44.88,104.1,-83.03,-16.41,-4.97,0,,,

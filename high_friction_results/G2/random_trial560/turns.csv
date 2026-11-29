@@ -1,0 +1,5 @@
+trial,seed,strategy,extraction_method,mover,friction_mode,n_layers_start,block_scale,contact_model,turn,block_id,layer,slot,target_layer,target_slot,station_pull,station_place,outcome,collapse,collapse_reason,mover_error,arm_collisions_unchecked,sim_seconds,wall_seconds,place_across_mm,place_along_mm,place_height_mm,probes_rejected,perception_unseen,perception_max_height_mm,perception_max_pos_mm
+560,1560,random,mixed,real,random,6,1.45,hydroelastic,0,11,3,2,6,0,3,0,replaced,False,,,True,22.62,78.8,1.24,0.03,-0.02,0,,,
+560,1560,random,mixed,real,random,6,1.45,hydroelastic,1,0,0,0,6,1,0,0,replaced,False,,,True,22.33,74.6,-4.61,-4.32,0.03,0,,,
+560,1560,random,mixed,real,random,6,1.45,hydroelastic,2,4,1,1,6,2,2,2,replaced,False,,,True,72.38,206.6,-1.94,0.85,11.05,0,,,
+560,1560,random,mixed,real,random,6,1.45,hydroelastic,3,1,0,1,7,0,,,collapse,True,block 4 moved 299.2 mm,regrab: first waypoint: none of 16 IK solutions has a swing clear by 10 mm (best 9.7 mm from block_9),True,55.71,130.4,207.56,171.34,-22.43,0,,,

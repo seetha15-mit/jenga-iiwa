@@ -1,0 +1,7 @@
+trial,turn,block_id,layer,slot,step,station,resistance_n,samples,accepted,max_force_n
+527,0,2,0,2,edge_push,1,7.15,5,False,6.3
+527,0,0,0,0,edge_push,1,6.209,5,True,6.3
+527,1,4,1,1,push,0,2.125,5,True,7.6
+527,2,11,3,2,edge_push,0,3.827,5,True,6.3
+527,3,8,2,2,edge_push,1,4.432,5,True,6.3
+527,4,9,3,0,edge_push,0,4.912,5,True,6.3
